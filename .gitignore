@@ -1,0 +1,5 @@
+/dist/
+/node_modules/
+/.dbx-dev/
+/backend/snailjob
+/backend/snailjob.exe

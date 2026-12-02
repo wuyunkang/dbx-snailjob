@@ -1,0 +1,346 @@
+.sj-job-dialog {
+  --dialog-pad: clamp(16px, 3vw, 26px);
+  inline-size: min(760px, calc(100% - 32px));
+  max-inline-size: none;
+  max-block-size: min(88dvh, 880px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-panel, 0 20px 64px #12213930);
+}
+.sj-job-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.sj-job-dialog::backdrop {
+  background: light-dark(#101b304b, #030711a6);
+}
+.sj-job-dialog > header,
+.sj-job-dialog > footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px var(--dialog-pad);
+}
+.sj-job-dialog > header {
+  border-bottom: 1px solid var(--line);
+}
+.sj-job-dialog > footer {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+  background: var(--wash);
+}
+.sj-job-dialog h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.35;
+  font-weight: 650;
+}
+.sj-job-dialog :is(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+}
+.sj-job-dialog button {
+  min-block-size: 34px;
+  flex: none;
+  padding: 5px 12px;
+  border: 1px solid var(--control-border, var(--line));
+  border-radius: 7px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm, 0 1px 2px #1221390b);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.35;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sj-job-dialog button:not(:disabled):hover {
+  border-color: var(--line-accent);
+  background: var(--soft);
+  color: var(--accent);
+}
+.sj-job-dialog button:not(:disabled):active {
+  box-shadow: none;
+}
+.sj-job-dialog button.primary {
+  border-color: transparent;
+  background: var(--action-bg, #285bcc);
+  color: var(--action-fg, #fff);
+  font-weight: 650;
+}
+.sj-job-dialog button.primary:not(:disabled):hover {
+  border-color: transparent;
+  background: var(--action-hover, #204cb0);
+  color: var(--action-fg, #fff);
+}
+.sj-job-dialog button.danger,
+.sj-job-dialog button.warning {
+  --intent: var(--bad);
+  --intent-fill: var(--danger-soft, color-mix(in srgb, var(--bad) 9%, var(--surface)));
+  background: var(--intent-fill);
+  border-color: color-mix(in srgb, var(--intent) 42%, var(--line));
+  color: var(--intent);
+  font-weight: 650;
+}
+.sj-job-dialog button.warning {
+  --intent: var(--warn);
+  --intent-fill: color-mix(in srgb, var(--warn) 9%, var(--surface));
+}
+.sj-job-dialog :is(button.danger, button.warning):not(:disabled):hover {
+  background: color-mix(in srgb, var(--intent) 15%, var(--surface));
+  border-color: var(--intent);
+  color: var(--intent);
+}
+.sj-job-dialog button:disabled {
+  border-color: var(--line);
+  background: var(--subtle);
+  color: var(--muted);
+  opacity: .65;
+  box-shadow: none;
+  cursor: default;
+}
+.sj-job-dialog :is(button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--focus-ring, var(--accent));
+  outline-offset: 2px;
+}
+.sj-job-dialog .sj-close {
+  min-block-size: 30px;
+  padding-inline: 10px;
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--muted);
+}
+.sj-job-body {
+  min-block-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-content: start;
+  padding: 20px var(--dialog-pad);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.sj-job-body > * { min-inline-size: 0; }
+.sj-job-body p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.sj-job-body > code,
+.sj-job-tree-row code {
+  justify-self: start;
+  color: var(--muted);
+  font: 12px/1.5 var(--font-mono, "Cascadia Code", Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.sj-job-dialog:has(> .sj-job-body > code),
+.sj-job-dialog:has(> footer > .danger):not(:has(.sj-job-grid)) {
+  inline-size: min(440px, calc(100% - 32px));
+}
+.sj-job-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px 20px;
+}
+.sj-job-field {
+  display: grid;
+  align-content: start;
+  min-inline-size: 0;
+  gap: 6px;
+  color: var(--text);
+  font-size: 13px;
+}
+.sj-job-field > span { font-weight: 600; }
+.sj-job-field.wide { grid-column: 1 / -1; }
+.sj-job-field :is(input, select, textarea) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 36px;
+  padding: 7px 10px;
+  border: 1px solid var(--control-border, var(--line));
+  border-radius: 7px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 400;
+}
+.sj-job-field :is(input, select, textarea):hover:not(:disabled) {
+  border-color: var(--line-accent);
+}
+.sj-job-field :is(input, textarea)::placeholder { color: var(--muted); }
+.sj-job-field textarea {
+  min-block-size: 76px;
+  line-height: 1.55;
+  resize: vertical;
+}
+.sj-job-advanced {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--wash);
+}
+.sj-job-advanced > summary {
+  padding: 11px 14px;
+  border-radius: inherit;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sj-job-advanced > summary::marker { color: var(--muted); }
+.sj-job-advanced > summary:hover { background: var(--subtle); }
+.sj-job-advanced > .sj-job-grid {
+  padding: 14px;
+  border-top: 1px solid var(--line);
+}
+.sj-job-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sj-job-tools:has(> .sj-job-field) { align-items: flex-end; }
+.sj-job-tools > .sj-job-field { flex: 1 1 9rem; }
+.sj-job-body > button { justify-self: start; }
+.sj-job-body > div:has(> .sj-job-field + button) {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.sj-job-dialog [hidden],
+.sj-job-dialog > footer:empty,
+.sj-job-error:empty,
+.sj-job-body > div:empty:not(.sj-job-tools) { display: none; }
+.sj-job-error {
+  flex: none;
+  max-block-size: 25dvh;
+  overflow: auto;
+  margin: 0 var(--dialog-pad) 14px;
+  padding: 9px 12px;
+  border: 1px solid color-mix(in srgb, var(--bad) 30%, var(--line));
+  border-radius: 7px;
+  background: var(--danger-soft, color-mix(in srgb, var(--bad) 8%, var(--surface)));
+  color: var(--bad);
+  overflow-wrap: anywhere;
+}
+.sj-job-dialog .sj-ops-table {
+  inline-size: 100%;
+  min-inline-size: 0;
+  border: 1px solid var(--line);
+  border-spacing: 0;
+  border-collapse: separate;
+  border-radius: 9px;
+  overflow: hidden;
+  table-layout: auto;
+  font-size: 13px;
+}
+.sj-job-dialog .sj-ops-table :is(th, td) {
+  inline-size: auto;
+  block-size: auto;
+  padding: 9px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: middle;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.sj-job-dialog .sj-ops-table th {
+  background: var(--subtle);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sj-job-dialog .sj-ops-table tbody tr:last-child td { border-bottom: 0; }
+.sj-job-dialog .sj-ops-table tbody tr:hover { background: var(--wash); }
+.sj-job-dialog .sj-ops-table td:has(.sj-job-tools) { inline-size: 1%; }
+.sj-ops-table .sj-job-tools { flex-wrap: nowrap; gap: 4px; }
+.sj-ops-table button {
+  min-block-size: 28px;
+  padding: 3px 7px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--accent);
+}
+.sj-ops-table button.danger-link { color: var(--bad); }
+.sj-ops-table button.danger-link:not(:disabled):hover {
+  color: var(--bad);
+  background: var(--danger-soft);
+  border-color: transparent;
+}
+.sj-ops-table + .sj-job-tools {
+  position: sticky;
+  bottom: 0;
+  justify-content: flex-end;
+  padding: 9px 0 2px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.sj-job-tree-row { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.sj-job-tree-row > .sj-job-tools > span { font-weight: 550; overflow-wrap: anywhere; }
+.sj-job-tree-row > .sj-job-tools > button:last-child { margin-inline-start: auto; }
+.sj-job-tree-row > p, .sj-job-empty { color: var(--muted); font-size: 13px; }
+.sj-job-tree-row > p { margin-top: 6px; }
+.sj-job-children:not(:empty) {
+  margin: 8px 0 0 10px;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--line-accent);
+}
+.sj-job-dialog .sj-live-log {
+  min-block-size: min(240px, 42dvh);
+  max-block-size: 55dvh;
+  margin: 0;
+  padding: 15px 17px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid light-dark(#2e415b, #33445e);
+  border-radius: 9px;
+  background: light-dark(#172337, #0e1828);
+  color: light-dark(#edf3ff, #dce7fa);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+  font: 12.5px/1.7 var(--font-mono, "Cascadia Code", Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+}
+.sj-job-preview, .sj-log-state {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.sj-job-preview { white-space: pre-line; font-variant-numeric: tabular-nums; }
+.sj-log-state { margin-inline-end: auto; }
+@media (max-width: 580px) {
+  .sj-job-dialog {
+    --dialog-pad: 14px;
+    inline-size: calc(100% - 16px);
+    max-block-size: 94dvh;
+    border-radius: 12px;
+  }
+  .sj-job-dialog > header, .sj-job-dialog > footer { padding-block: 11px; }
+  .sj-job-body { padding-block: 15px; gap: 13px; }
+  .sj-job-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .sj-job-body > .sj-job-tools:has(> .sj-job-field + .sj-job-field) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) auto;
+    gap: 6px;
+  }
+  .sj-job-dialog .sj-ops-table :is(th, td) { padding: 7px; }
+  .sj-ops-table .sj-job-tools { flex-wrap: wrap; }
+  .sj-job-children:not(:empty) { margin-inline-start: 4px; padding-inline-start: 8px; }
+}
+@media (max-height: 470px) {
+  .sj-job-dialog { max-block-size: calc(100dvh - 12px); }
+  .sj-job-dialog > header, .sj-job-dialog > footer { padding-block: 7px; }
+}

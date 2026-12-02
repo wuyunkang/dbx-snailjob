@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnailJob 调度工作台</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./job-ops.css">
+  <link rel="stylesheet" href="./workflows.css">
+  <link rel="stylesheet" href="./operations.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand" aria-label="SnailJob">
+        <svg viewBox="0 0 38 38" width="34" height="34" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#315edc"/><g fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 26h16.3c4.1 0 6-2.5 6-6.2V17m-3.2.2 3.2 2.1 2-3.6"/><path d="M10.1 24.8a8.5 8.5 0 1 1 12.7-2.9c-1.6 3.1-7.2 3.1-9 .3a4.4 4.4 0 0 1 1.6-6.2c3-1.4 5.4 1 5 3.4"/></g></svg>
+        <span>SnailJob</span>
+      </div>
+      <div class="connection" id="connection-name"></div>
+      <div class="top-right">
+        <label class="namespace" id="namespace-wrap" hidden><span class="field-label">命名空间</span><select aria-label="命名空间" id="namespace"></select></label>
+        <label class="namespace" id="group-wrap" hidden><span class="field-label">分组</span><select aria-label="分组" id="group"></select></label>
+        <span class="access" id="access" hidden></span>
+      </div>
+    </header>
+
+    <main>
+      <div id="connection-message" aria-live="polite"></div>
+      <section id="workspace" hidden>
+        <nav aria-label="工作台导航" class="views">
+          <button type="button" data-view="jobs"><span data-icon="jobs"></span>调度任务</button>
+          <button type="button" data-view="runs"><span data-icon="history"></span>执行记录</button>
+          <button type="button" data-view="workflows"><span data-icon="workflow"></span>工作流</button>
+          <button type="button" data-view="retry"><span data-icon="refresh"></span>重试管理</button>
+          <button type="button" data-view="monitor"><span data-icon="monitor"></span>运行监控</button>
+          <button type="button" data-view="alerts"><span data-icon="bell"></span>告警管理</button>
+        </nav>
+        <div class="view-body">
+        <div class="page-heading"><h1 id="page-title">调度任务</h1><div class="page-actions" id="page-actions"></div></div>
+        <div class="notice" id="notice" role="status" hidden></div>
+        <div class="list-panel" id="job-panel">
+          <form id="filters" role="search" class="filters">
+            <label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="搜索任务名称" aria-label="搜索任务名称" autocomplete="off"></label>
+            <label class="select-filter"><span data-icon="filter"></span><select aria-label="状态" id="status"></select></label>
+            <button class="button refresh" id="refresh" type="button"><span data-icon="refresh"></span><span>刷新</span></button>
+          </form>
+          <div class="scope-note" id="scope-note" hidden></div>
+          <div id="rows" aria-live="polite"></div>
+          <footer id="pagination" class="pagination"></footer>
+        </div>
+        <div id="module-root"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="detail" class="drawer" aria-labelledby="detail-title">
+    <header class="drawer-header"><h2 id="detail-title">任务详情</h2><button type="button" class="icon-button" data-action="close-detail" aria-label="关闭详情"><span data-icon="x"></span></button></header>
+    <div id="detail-body" class="drawer-body"></div>
+  </dialog>
+  <dialog id="confirm" class="confirm" aria-labelledby="confirm-title">
+    <div class="confirm-symbol" id="confirm-symbol"></div><h2 id="confirm-title"></h2>
+    <p id="confirm-copy"></p><dl id="confirm-target"></dl>
+    <div class="dialog-actions"><button class="button" data-action="cancel" type="button" autofocus>取消</button><button class="button primary" id="confirm-commit" data-action="commit" type="button"></button></div>
+  </dialog>
+  <script src="./workbench-model.js"></script>
+  <script src="./workspace.js"></script>
+  <script src="./job-ops.js"></script>
+  <script src="./workflows-model.js"></script>
+  <script src="./workflows.js"></script>
+  <script src="./operations-model.js"></script>
+  <script src="./operations.js"></script>
+  <script src="./workbench.js"></script>
+</body>
+</html>
