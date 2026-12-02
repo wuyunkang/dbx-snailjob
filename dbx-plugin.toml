@@ -6,4 +6,4 @@ directory = "backend"
 binary = "snailjob"
 
 [package]
-include = ["assets", "ui", "licenses"]
+include = ["assets", "ui", "licenses", "LICENSE"]

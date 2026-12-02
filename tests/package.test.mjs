@@ -5,6 +5,23 @@ import { readFileSync } from 'node:fs';
 const root = new URL('../', import.meta.url);
 const manifest = () => JSON.parse(readFileSync(new URL('manifest.json', root)));
 
+test('商店候选保留插件 ID，登记发布者并打包项目许可证', () => {
+  const plugin = manifest();
+  assert.equal(plugin.id, 'local.snailjob');
+  assert.equal(plugin.publisher, 'wuyunkang');
+
+  const project = JSON.parse(readFileSync(new URL('package.json', root)));
+  const lock = JSON.parse(readFileSync(new URL('package-lock.json', root))).packages[''];
+  assert.equal(project.license, 'MIT');
+  assert.equal(lock.license, project.license);
+  assert.equal(lock.version, plugin.version);
+  const packaging = readFileSync(new URL('dbx-plugin.toml', root), 'utf8');
+  const included = JSON.parse(packaging.match(/^include\s*=\s*(\[.*\])$/m)[1]);
+  assert.ok(included.includes('LICENSE'));
+  assert.ok(included.includes('licenses'));
+  assert.match(readFileSync(new URL('LICENSE', root), 'utf8'), /^MIT License\r?\n/);
+});
+
 test('连接表单、工作台与后端使用同一份插件契约', () => {
   const plugin = manifest();
   const provider = plugin.contributions.find(item => item.type === 'connection-provider');

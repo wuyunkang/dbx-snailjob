@@ -11,7 +11,7 @@ import (
 )
 
 const pluginID = "local.snailjob"
-const pluginVersion = "0.2.1"
+const pluginVersion = "0.2.2"
 
 func (h *pluginHost) Handle(_ sdk.RequestContext, method string, raw json.RawMessage, _ *sdk.Emitter) (any, *sdk.PluginError) {
 	// The workbench waits 30 seconds. Bound the whole sequence, including queueing

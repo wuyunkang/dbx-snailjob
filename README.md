@@ -9,8 +9,10 @@
 ## 安装与升级
 
 1. 从旧版升级时，先在 DBX 连接树右键关闭正在使用的 SnailJob 连接。DBX 会阻止更新仍有活动连接的插件。
-2. 在插件中心开启「允许安装未签名开发包」，选择 `dist/local.snailjob-0.2.1-windows-x64.dbxp` 安装。插件 ID 为 `local.snailjob`，升级后直接打开原来的连接。
+2. 安装未签名候选包时，在插件中心开启「允许安装未签名开发包」，选择 `local.snailjob-0.2.2-windows-x64.dbxp` 安装。自行构建的包位于 `dist/` 目录。发布者为 `wuyunkang`，插件 ID 为 `local.snailjob`，升级后可直接打开原来的连接。
 3. 首次连接填写 Web 控制台的协议、主机、端口、路径和登录账号。默认路径为 `/snail-job`，部署在根路径时填写 `/`。填写网页使用的原始密码。可预设默认命名空间，也可启用 DBX 的只读连接。
+
+从发布者为 `local` 的开发包切换到官方商店签名版时，DBX 可能提示安装来源变更。请核对官方商店来源和新发布者 `wuyunkang` 后再确认升级。
 
 ## 工作台
 
@@ -63,3 +65,7 @@ npm run test:mcp
 真实写入验收需在本机隔离环境注册测试执行器 `DBXAcceptance`。提供 `SNAIL_BASE_PORT`、`SNAIL_USER`、`SNAIL_PASSWORD_FILE` 和 `SNAIL_GROUP` 后，设置 `SNAIL_MCP_ACCEPTANCE=1` 再运行 `npm run test:mcp`，会创建临时任务、编辑、触发、回查和清理。工作流实链路用例见 [工作流验收脚本](tests/workflows-live.mjs)。
 
 开发时参考了 [社区 XXL-JOB 插件](https://github.com/caichangqing1120/dbx-plugin-xxl-job)、[SnailJob 1.9.0 控制台源码](https://github.com/aizuda/snail-job/tree/vsj1.9.0/snail-job-server-interface/snail-job-server-web) 和 [2.0.2 控制台源码](https://github.com/aizuda/snail-job/tree/vsj2.0.2/snail-job-server-interface/snail-job-server-web)。
+
+## 许可证
+
+本插件采用 [MIT 许可证](LICENSE)。安装包随附项目许可证和[第三方组件的许可声明](licenses/)。
