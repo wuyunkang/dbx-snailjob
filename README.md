@@ -66,6 +66,8 @@ npm run test:mcp
 
 开发时参考了 [社区 XXL-JOB 插件](https://github.com/caichangqing1120/dbx-plugin-xxl-job)、[SnailJob 1.9.0 控制台源码](https://github.com/aizuda/snail-job/tree/vsj1.9.0/snail-job-server-interface/snail-job-server-web) 和 [2.0.2 控制台源码](https://github.com/aizuda/snail-job/tree/vsj2.0.2/snail-job-server-interface/snail-job-server-web)。
 
+仓库配置了多平台 CI 与发布工作流：`.github/workflows/ci.yml` 会在推送至 `main`、PR 及手动触发时在 Linux、macOS 和 Windows 上运行 `npm test` 与 `npm run package`；`.github/workflows/plugin-release.yml` 会在发布 GitHub Release 时（或通过 `workflow_dispatch` 在已有 tag 上手动触发）调用 `t8y2/dbx` 官方可复用发布工作流，自动构建并上传 `linux-x64`、`linux-arm64`、`darwin-x64`、`darwin-arm64` 与 `windows-x64` 五个平台的 `.dbxp` 候选包及 `release-candidates.json`。
+
 ## 许可证
 
 本插件采用 [MIT 许可证](LICENSE)。安装包随附项目许可证和[第三方组件的许可声明](licenses/)。
