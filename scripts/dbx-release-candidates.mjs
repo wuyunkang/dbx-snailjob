@@ -50,11 +50,14 @@ for (const target of targets) {
     throw new Error('Candidate must be unsigned and match the source manifest: ' + target);
   }
   names.add(name);
-  result.push({ artifact, file, name });
+  result.push({ artifact, file, name, metadataFile: join(folder, metadata[0]) });
 }
 
 mkdirSync(output, { recursive: false });
-for (const { file, name } of result) copyFileSync(file, join(output, name));
+for (const { file, name, metadataFile } of result) {
+  copyFileSync(file, join(output, name));
+  copyFileSync(metadataFile, join(output, name.replace(/\.dbxp$/, '.artifact.json')));
+}
 writeFileSync(join(output, 'release-candidates.json'),
   JSON.stringify({ plugin, artifacts: result.map(({ artifact }) => artifact) }, null, 2) + '\n',
   { flag: 'wx' });

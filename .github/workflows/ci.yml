@@ -5,8 +5,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  release:
-    types: [published]
+    inputs:
+      publish:
+        description: Publish a new version from main after all package checks pass
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -80,7 +83,7 @@ jobs:
 
   publish:
     name: Upload new release assets
-    if: github.event_name == 'release' && !github.event.release.prerelease
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
     needs: candidates
     runs-on: ubuntu-24.04
     permissions:
@@ -90,16 +93,26 @@ jobs:
         with:
           name: validated-dbx-release
           path: validated
-      - name: Verify release and upload without overwriting
+      - name: Create a new release with validated assets
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           set -euo pipefail
           version="$(jq -er '.plugin.version' validated/release-candidates.json)"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          [[ "$RELEASE_TAG" == "v$version" && "$GITHUB_REF" == "refs/tags/v$version" ]]
-          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,isPrerelease,assets \
-            | jq -e --arg tag "$RELEASE_TAG" '.tagName == $tag and (.isDraft | not) and (.isPrerelease | not) and (.assets | length == 0)'
-          gh release upload "$RELEASE_TAG" validated/*.dbxp validated/release-candidates.json --repo "$GITHUB_REPOSITORY"
+          tag="v$version"
+          current_main="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          [[ "$GITHUB_SHA" == "$current_main" ]]
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Release $tag already exists; refusing to replace it."
+            exit 1
+          fi
+          if ! gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" >/dev/null
+          fi
+          tagged_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.sha')"
+          [[ "$tagged_sha" == "$GITHUB_SHA" ]]
+          gh release create "$tag" validated/*.dbxp validated/*.artifact.json validated/release-candidates.json \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "SnailJob $tag" \
+            --notes "Validated unsigned DBX candidates for Linux x64/ARM64, macOS x64/ARM64 and Windows x64. DBX Store signing and review are separate."
