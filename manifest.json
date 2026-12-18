@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "id": "local.snailjob",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "name": "SnailJob",
   "publisher": "wuyunkang",
   "description": "在 DBX 工作台和 MCP 中管理 SnailJob 调度、工作流、重试、节点及告警。",

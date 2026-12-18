@@ -66,7 +66,7 @@ npm run test:mcp
 
 开发时参考了 [社区 XXL-JOB 插件](https://github.com/caichangqing1120/dbx-plugin-xxl-job)、[SnailJob 1.9.0 控制台源码](https://github.com/aizuda/snail-job/tree/vsj1.9.0/snail-job-server-interface/snail-job-server-web) 和 [2.0.2 控制台源码](https://github.com/aizuda/snail-job/tree/vsj2.0.2/snail-job-server-interface/snail-job-server-web)。
 
-仓库配置了多平台 CI 与发布工作流：`.github/workflows/ci.yml` 会在推送至 `main`、PR 及手动触发时在 Linux、macOS 和 Windows 上运行 `npm test` 与 `npm run package`；`.github/workflows/plugin-release.yml` 会在发布 GitHub Release 时（或通过 `workflow_dispatch` 在已有 tag 上手动触发）调用 `t8y2/dbx` 官方可复用发布工作流，自动构建并上传 `linux-x64`、`linux-arm64`、`darwin-x64`、`darwin-arm64` 与 `windows-x64` 五个平台的 `.dbxp` 候选包及 `release-candidates.json`。
+`.github/workflows/ci.yml` 在 PR、推送到 `main` 和手动验证时测试并打包 Linux x64/ARM64、macOS x64/ARM64、Windows x64，校验五个安装包及其哈希。只有发布与 `manifest.json` 版本匹配的新正式 tag（如 `v0.2.3`）时才上传候选包。发布步骤要求目标 Release 没有现有资产，且不会覆盖同名文件。DBX 商店的审核和签名在 `dbx-store` 中完成。
 
 ## 许可证
 
