@@ -1,6 +1,6 @@
 # SnailJob for DBX
 
-在 DBX 工作台、内置 AI 和外部 MCP 中管理 SnailJob。支持 SnailJob 开源版 1.9.0 和 2.0.2，当前安装包适用于 Windows x64。
+在 DBX 工作台、内置 AI 和外部 MCP 中管理 SnailJob。支持 SnailJob 开源版 1.9.0 和 2.0.2，0.2.3 提供 Windows x64、macOS（Intel 和 Apple 芯片）、Linux（x64 和 ARM64）安装包。
 
 ![DBX 中的 SnailJob 调度工作台](docs/workbench.png)
 
@@ -9,7 +9,7 @@
 ## 安装与升级
 
 1. 从旧版升级时，先在 DBX 连接树右键关闭正在使用的 SnailJob 连接。DBX 会阻止更新仍有活动连接的插件。
-2. 安装未签名候选包时，在插件中心开启「允许安装未签名开发包」，选择 `local.snailjob-0.2.2-windows-x64.dbxp` 安装。自行构建的包位于 `dist/` 目录。发布者为 `wuyunkang`，插件 ID 为 `local.snailjob`，升级后可直接打开原来的连接。
+2. 安装未签名候选包时，在插件中心开启「允许安装未签名开发包」，选择与系统和处理器匹配的 `.dbxp` 文件，例如 `local.snailjob-0.2.3-windows-x64.dbxp`。自行构建的包位于 `dist/` 目录。发布者为 `wuyunkang`，插件 ID 为 `local.snailjob`，升级后可直接打开原来的连接。
 3. 首次连接填写 Web 控制台的协议、主机、端口、路径和登录账号。默认路径为 `/snail-job`，部署在根路径时填写 `/`。填写网页使用的原始密码。可预设默认命名空间，也可启用 DBX 的只读连接。
 
 从发布者为 `local` 的开发包切换到官方商店签名版时，DBX 可能提示安装来源变更。请核对官方商店来源和新发布者 `wuyunkang` 后再确认升级。

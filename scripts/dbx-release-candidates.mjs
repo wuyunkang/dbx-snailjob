@@ -45,8 +45,14 @@ for (const target of targets) {
   }
   const unzip = (...args) => execFileSync('unzip', args, { encoding: 'utf8' });
   const entries = unzip('-Z1', file).split(/\r?\n/);
+  const packaged = JSON.parse(unzip('-p', file, 'manifest.json'));
+  const executable = 'bin/' + target + '/snailjob' + (target === 'windows-x64' ? '.exe' : '');
+  if (packaged.entrypoints?.backend?.executable !== executable ||
+      entries.filter((entry) => entry === executable).length !== 1) {
+    throw new Error('Candidate backend mismatch: ' + target);
+  }
   if (entries.includes('signature.json') || entries.filter((entry) => entry === 'manifest.json').length !== 1 ||
-      JSON.stringify(identity(JSON.parse(unzip('-p', file, 'manifest.json')))) !== JSON.stringify(plugin)) {
+      JSON.stringify(identity(packaged)) !== JSON.stringify(plugin)) {
     throw new Error('Candidate must be unsigned and match the source manifest: ' + target);
   }
   names.add(name);

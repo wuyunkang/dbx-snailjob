@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
@@ -15,18 +15,34 @@ test('release validation accepts five matching packages and rejects partial or c
     const input = join(dir, 'candidates');
     mkdirSync(input);
     writeFileSync(join(dir, 'manifest.json'), JSON.stringify(manifest));
-    for (const target of targets) {
+    function createCandidate(target, includeBackend = true) {
       const folder = join(input, 'dbx-plugin-' + target);
-      mkdirSync(folder);
+      mkdirSync(folder, { recursive: true });
       const name = target + '.dbxp';
       const file = join(folder, name);
-      execFileSync('zip', ['-q', file, 'manifest.json'], { cwd: dir });
+      const executable = 'bin/' + target + '/snailjob' + (target === 'windows-x64' ? '.exe' : '');
+      const staging = join(dir, target);
+      mkdirSync(join(staging, 'bin', target), { recursive: true });
+      writeFileSync(join(staging, 'manifest.json'), JSON.stringify({
+        ...manifest, entrypoints: { backend: { executable } },
+      }));
+      writeFileSync(join(staging, executable), 'fixture');
+      const entries = includeBackend ? ['manifest.json', executable] : ['manifest.json'];
+      const archive = join(staging, 'candidate.zip');
+      rmSync(file, { force: true });
+      if (process.platform === 'win32') {
+        execFileSync(join(process.env.SystemRoot, 'System32', 'tar.exe'), ['-acf', archive, ...entries], { cwd: staging });
+      } else {
+        execFileSync('zip', ['-q', archive, ...entries], { cwd: staging });
+      }
+      renameSync(archive, file);
       const bytes = readFileSync(file);
       writeFileSync(join(folder, 'candidate.artifact.json'), JSON.stringify({
         target, url: name, size: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'),
         source: { revision, dirty: false },
       }));
     }
+    for (const target of targets) createCandidate(target);
     const run = (output, sha = revision) => spawnSync(process.execPath, [
       resolve('scripts/dbx-release-candidates.mjs'), input, join(dir, 'manifest.json'), join(dir, output),
     ], { encoding: 'utf8', env: { ...process.env, GITHUB_SHA: sha } });
@@ -37,6 +53,9 @@ test('release validation accepts five matching packages and rejects partial or c
     assert.deepEqual(summary.artifacts.map(({ target }) => target), targets);
     assert.notEqual(run('validated').status, 0);
     assert.match(run('wrong-source', 'b'.repeat(40)).stderr, /Candidate source does not match/);
+    createCandidate('linux-x64', false);
+    assert.match(run('missing-binary').stderr, /Candidate backend mismatch/);
+    createCandidate('linux-x64');
     const file = join(input, 'dbx-plugin-linux-x64', 'linux-x64.dbxp');
     const bytes = readFileSync(file);
     bytes[0] ^= 1;
