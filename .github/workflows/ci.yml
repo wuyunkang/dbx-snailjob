@@ -1,0 +1,118 @@
+name: DBX package verification
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a new version from main after all package checks pass
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dbx-package-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Verify ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, target: linux-x64}
+          - {runner: ubuntu-24.04-arm, target: linux-arm64}
+          - {runner: macos-15-intel, target: darwin-x64}
+          - {runner: macos-15, target: darwin-arm64}
+          - {runner: windows-2022, target: windows-x64}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.x"
+          cache-dependency-path: backend/go.sum
+      - run: npm ci
+      - run: npm test
+      - run: npm run package
+        env:
+          DBX_PLUGIN_TARGET: ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dbx-plugin-${{ matrix.target }}
+          path: |
+            dist/*.dbxp
+            dist/*.artifact.json
+          if-no-files-found: error
+          retention-days: 7
+
+  candidates:
+    name: Validate candidate packages
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dbx-plugin-*
+          path: candidates
+      - run: node --test tests/release-candidates.fixture.mjs
+      - run: node scripts/dbx-release-candidates.mjs candidates manifest.json validated
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validated-dbx-release
+          path: validated/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Upload new release assets
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    needs: candidates
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: validated-dbx-release
+          path: validated
+      - name: Create a new release with validated assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(jq -er '.plugin.version' validated/release-candidates.json)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          current_main="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          [[ "$GITHUB_SHA" == "$current_main" ]]
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Release $tag already exists; refusing to replace it."
+            exit 1
+          fi
+          if ! gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" >/dev/null
+          fi
+          tagged_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.sha')"
+          [[ "$tagged_sha" == "$GITHUB_SHA" ]]
+          gh release create "$tag" validated/*.dbxp validated/*.artifact.json validated/release-candidates.json \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "SnailJob $tag" \
+            --notes "Validated unsigned DBX candidates for Linux x64/ARM64, macOS x64/ARM64 and Windows x64. DBX Store signing and review are separate."
